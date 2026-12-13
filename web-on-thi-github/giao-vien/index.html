@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giáo viên – Kết quả ôn thi HK1 Toán 12</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--mute:#5b6577;--pri:#1f5f4a;--pri2:#e3f1eb;--ok:#13804a;--bad:#c0322b;--line:#dde2ec;--warnbg:#fff6dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.55}
+header{background:linear-gradient(135deg,#17473a,#2b7a5f);color:#fff;padding:18px 16px}
+header h1{margin:0 auto;max-width:1200px;font-size:1.45rem}
+header p{margin:2px auto 0;max-width:1200px;opacity:.9;font-size:.92rem}
+main{max-width:1200px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:1.15rem;margin:.1em 0 .6em;color:#17473a}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:flex;flex-direction:column;font-weight:700;font-size:.85rem;gap:4px;flex:1 1 200px}
+input,select{font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff}
+.btn{border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:.92rem;min-height:40px}
+.btn.pri{background:var(--pri);color:#fff}.btn.sec{background:#e9edf3;color:var(--ink)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:1.6rem;color:#17473a;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:.85rem}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:0;background:#e9edf3;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;color:var(--mute)}
+.tabs button.on{background:var(--pri);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;white-space:nowrap}
+th{background:#f0f3f7;position:sticky;top:0;cursor:pointer;user-select:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.c{text-align:center}
+.del{border:0;background:#fdeceb;border-radius:6px;cursor:pointer;padding:2px 7px;font-size:.9rem;margin-left:4px}.del:hover{background:#f9d4d1}
+tr.click{cursor:pointer}tr.click:hover{background:#f6faf8}
+.sc{display:inline-block;min-width:44px;text-align:center;border-radius:6px;padding:1px 6px;font-weight:800}
+.g4{background:#e5f6ec;color:#13804a}.g3{background:#eef6d9;color:#5b7a10}.g2{background:#fff3d6;color:#9a6700}.g1{background:#fdecea;color:#c0322b}
+.mini{color:var(--mute);font-size:.85rem}
+.msg{padding:8px 12px;border-radius:8px;margin-top:10px;display:none}
+.msg.on{display:block}.msg.e{background:#fdecea;color:var(--bad)}.msg.o{background:#e5f6ec;color:var(--ok)}
+.demo{background:var(--warnbg);border:1px solid #e3b341;border-radius:8px;padding:6px 10px;margin-bottom:10px;display:none}
+.bar{height:8px;background:#e9edf3;border-radius:4px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:#c0322b}
+details summary{cursor:pointer;font-weight:700;color:#17473a}
+pre{background:#0f1720;color:#e6edf3;padding:12px;border-radius:8px;overflow:auto;font-size:.8rem;max-height:320px}
+ol li{margin:4px 0}
+.wrapcell{white-space:normal;min-width:220px}
+</style>
+</head>
+<body>
+<header><h1>👩‍🏫 Trang giáo viên – Kết quả ôn thi cuối HK1 Toán 12</h1>
+<p>Đồng bộ kết quả học sinh từ Google Sheet: bảng điểm theo học sinh, theo đề, câu sai nhiều nhất, lịch sử từng lần làm.</p></header>
+<main>
+<div class="card">
+  <h2>Kết nối</h2>
+  <div class="row">
+    <label class="f" style="flex:3 1 320px">Địa chỉ Web App (Google Apps Script)<input id="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label class="f">Mật khẩu giáo viên<input id="key" type="password" placeholder="Mật khẩu trong mã Code.gs"></label>
+    <button class="btn pri" id="sync">🔄 Đồng bộ</button>
+    <label class="mini" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="auto"> Tự đồng bộ mỗi 1 phút</label>
+    <button class="btn sec" id="test">🧪 Kiểm tra kết nối (gửi 1 bài thử)</button>
+    <button class="btn sec" id="demo">Xem thử dữ liệu mẫu</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="mini" id="last"></div>
+  <details style="margin-top:10px"><summary>Hướng dẫn cài đặt lần đầu (khoảng 5 phút)</summary>
+    <ol>
+      <li>Vào <b>sheets.google.com</b>, tạo một bảng tính mới (đặt tên, ví dụ “Kết quả ôn thi Toán 12”).</li>
+      <li>Trên menu chọn <b>Tiện ích mở rộng → Apps Script</b>. Xóa hết nội dung có sẵn, dán toàn bộ mã bên dưới (bấm <b>Sao chép mã</b>).</li>
+      <li>Ở dòng <code>TEACHER_KEY</code>, đổi <code>doi-mat-khau-nay</code> thành mật khẩu riêng của thầy/cô. Bấm biểu tượng 💾 Lưu.</li>
+      <li>Bấm <b>Triển khai → Tùy chọn triển khai mới</b>, chọn loại <b>Ứng dụng web</b>. Mục “Thực thi dưới dạng”: <b>Tôi</b>; mục “Người có quyền truy cập”: <b>Bất kỳ ai</b>. Bấm Triển khai, cấp quyền cho tài khoản Google của mình.</li>
+      <li>Sao chép <b>URL ứng dụng web</b> (kết thúc bằng <code>/exec</code>). Dán vào ô bên trên cùng mật khẩu, bấm <b>Đồng bộ</b>.</li>
+      <li>Gửi URL đó để gắn vào trang học sinh (hoặc tự dán vào dòng <code>SHEET_URL</code> trong file học sinh). Từ đó mỗi lần học sinh nộp bài, kết quả tự thêm vào Sheet.</li>
+      <li><b>Khi sửa mã</b> (dán mã mới): phải vào <b>Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai</b>, nếu không Web App vẫn chạy mã cũ.</li>
+    </ol>
+    <button class="btn sec" id="cpcode">📋 Sao chép mã</button>
+    <pre id="code">/**
+ * MÃ NHẬN KẾT QUẢ ÔN THI CUỐI HK1 – TOÁN 12
+ * Dán toàn bộ đoạn này vào Google Sheet: Tiện ích mở rộng → Apps Script.
+ * Đổi mật khẩu giáo viên ở dòng dưới (dùng để trang giáo viên đọc kết quả).
+ * Sau khi dán: Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: &quot;Phiên bản mới&quot; → Triển khai.
+ * (Giữ nguyên quyền truy cập: &quot;Bất kỳ ai&quot;.)
+ */
+const TEACHER_KEY = &#x27;doi-mat-khau-nay&#x27;;
+const SHEET_NAME = &#x27;KetQua&#x27;;
+const HEAD = [&#x27;Thời gian nộp&#x27;, &#x27;Họ tên&#x27;, &#x27;Lớp&#x27;, &#x27;Đề&#x27;, &#x27;Lần thứ&#x27;, &#x27;Điểm&#x27;, &#x27;Phần I&#x27;, &#x27;Phần II&#x27;, &#x27;Phần III&#x27;, &#x27;Thời gian làm&#x27;, &#x27;Câu sai&#x27;, &#x27;Mã bài&#x27;];
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(SHEET_NAME);
+  if (!s) { s = ss.insertSheet(SHEET_NAME); s.appendRow(HEAD); s.setFrozenRows(1); }
+  return s;
+}
+function clean_(v) {
+  v = String(v == null ? &#x27;&#x27; : v).slice(0, 300);
+  return /^[=+\-@]/.test(v) &amp;&amp; isNaN(Number(v)) ? &quot;&#x27;&quot; + v : v;
+}
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Thêm 1 dòng kết quả (không trùng &quot;Mã bài&quot;)
+function add_(d) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const s = sheet_(), last = s.getLastRow();
+    if (last &gt; 1) {
+      const ids = s.getRange(2, 12, last - 1, 1).getValues().map(r =&gt; String(r[0]));
+      if (ids.indexOf(String(d.ma)) &gt;= 0) return { ok: true, dup: true };
+    }
+    s.appendRow([&quot;&#x27;&quot; + String(d.thoiGian || &#x27;&#x27;), clean_(d.hoTen), clean_(d.lop), clean_(d.de), Number(d.lanThu) || &#x27;&#x27;,
+      Number(d.diem), Number(d.phan1), Number(d.phan2), Number(d.phan3), clean_(d.thoiGianLam), clean_(d.cauSai), clean_(d.ma)]);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+// Giáo viên xóa bài theo danh sách &quot;Mã bài&quot; (hoặc xóa hết khi all=1)
+function del_(ids, all) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const s = sheet_(), last = s.getLastRow();
+    if (last &lt; 2) return { ok: true, deleted: 0 };
+    if (all) { s.deleteRows(2, last - 1); return { ok: true, deleted: last - 1 }; }
+    const want = {}; ids.forEach(x =&gt; { if (x) want[x] = 1; });
+    const v = s.getRange(2, 12, last - 1, 1).getValues();
+    let n = 0;
+    for (let i = v.length - 1; i &gt;= 0; i--) if (want[String(v[i][0])]) { s.deleteRow(i + 2); n++; }
+    return { ok: true, deleted: n };
+  } finally { lock.releaseLock(); }
+}
+
+// Học sinh nộp bài (cách dự phòng: POST)
+function doPost(e) {
+  return json_(add_(JSON.parse(e.postData.contents)));
+}
+
+// Trang giáo viên đọc kết quả (cần mật khẩu)
+function doGet(e) {
+  const p = (e &amp;&amp; e.parameter) || {};
+  let res;
+  if (p.action === &#x27;nop&#x27;) {
+    // Học sinh nộp bài (cách chính: trang học sinh nhận được xác nhận &quot;đã gửi&quot;)
+    try { res = add_(JSON.parse(p.data)); } catch (err) { res = { ok: false, error: String(err) }; }
+  } else if (p.action === &#x27;ping&#x27;) {
+    res = { ok: true, version: 3 };
+  } else if (p.key !== TEACHER_KEY) res = { ok: false, error: &#x27;Sai mật khẩu giáo viên&#x27; };
+  else if (p.action === &#x27;xoa&#x27;) {
+    res = del_(String(p.ids || &#x27;&#x27;).split(&#x27;,&#x27;), p.all === &#x27;1&#x27;);
+  }
+  else {
+    const v = sheet_().getDataRange().getValues().slice(1).map(r =&gt; r.map(c =&gt; c instanceof Date ? c.toISOString() : c));
+    res = { ok: true, rows: v };
+  }
+  const txt = JSON.stringify(res);
+  if (p.callback &amp;&amp; /^[A-Za-z0-9_]+$/.test(p.callback))
+    return ContentService.createTextOutput(p.callback + &#x27;(&#x27; + txt + &#x27;)&#x27;).setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return json_(res);
+}
+</pre>
+  </details>
+</div>
+
+<div id="dash" style="display:none">
+  <div class="demo" id="demotag">Đang hiển thị <b>dữ liệu mẫu</b> để xem thử giao diện. Bấm Đồng bộ để tải kết quả thật.</div>
+  <div class="stat" id="stat"></div>
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="margin-bottom:10px">
+      <label class="f">Lớp<select id="fc"><option value="">Tất cả lớp</option></select></label>
+      <label class="f">Đề<select id="fe"><option value="">Tất cả đề</option></select></label>
+      <label class="f" style="flex:2 1 220px">Tìm học sinh<input id="fq" placeholder="Gõ tên…"></label>
+      <button class="btn sec" id="csv">⬇ Tải CSV</button>
+      <button class="btn sec" id="delf" style="color:var(--bad)">🗑 Xóa các lượt đang hiển thị</button>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-t="grid" class="on">Bảng điểm</button>
+      <button data-t="stu">Theo học sinh</button>
+      <button data-t="exam">Theo đề</button>
+      <button data-t="all">Tất cả lượt làm</button>
+    </div>
+    <div class="scroll" id="view"></div>
+    <p class="mini" id="foot"></p>
+  </div>
+</div>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const num = v => { const n = Number(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+const f2 = x => x == null ? '–' : (Math.round(x * 100) / 100).toString().replace('.', ',');
+const cls = x => x >= 8 ? 'g4' : x >= 6.5 ? 'g3' : x >= 5 ? 'g2' : 'g1';
+const sc = x => x == null ? '<span class="mini">–</span>' : `<span class="sc ${cls(x)}">${f2(x)}</span>`;
+function parseT(s){ s = String(s).replace(/^'/, ''); const m = s.match(/(\d+):(\d+)\s+(\d+)\/(\d+)\/(\d+)/); if (m) return new Date(+m[5], m[4] - 1, +m[3], +m[1], +m[2]).getTime(); const t = Date.parse(s); return isNaN(t) ? 0 : t; }
+let ROWS = [], STU = [], DEMO = false, tab = 'grid', sortK = null, sortD = 1, timer = null;
+
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxfVR-NweaUQ0SINKZi4Uimg_VDuy4omh7lfT0C5xkfTn8NhH-dpAhu4OHSJ_SGQCO71w/exec';
+$('#url').value = LS.get('gv_url', '') || DEFAULT_URL; $('#key').value = LS.get('gv_key', '');
+const msg = (t, ok) => { const m = $('#msg'); m.textContent = t; m.className = 'msg on ' + (ok ? 'o' : 'e'); };
+
+function jsonp(url){
+  return new Promise((res, rej) => {
+    const cb = 'cb' + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement('script');
+    const to = setTimeout(() => { cleanup(); rej(new Error('timeout')); }, 20000);
+    function cleanup(){ clearTimeout(to); delete window[cb]; s.remove(); }
+    window[cb] = d => { cleanup(); res(d); };
+    s.onerror = () => { cleanup(); rej(new Error('load')); };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb + '&t=' + Date.now();
+    document.body.appendChild(s);
+  });
+}
+async function sync(){
+  const url = $('#url').value.trim(), key = $('#key').value;
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){ msg('Địa chỉ Web App chưa đúng. Địa chỉ phải bắt đầu bằng https://script.google.com/…'); return; }
+  LS.set('gv_url', url); LS.set('gv_key', key);
+  $('#sync').disabled = true; $('#sync').textContent = '⏳ Đang tải…';
+  try{
+    const d = await jsonp(url + '?key=' + encodeURIComponent(key));
+    if (!d.ok){ msg(/mật khẩu/i.test(d.error || '') ? 'Sai mật khẩu giáo viên. Mật khẩu phải giống hệt dòng TEACHER_KEY trong Apps Script (mặc định là: doi-mat-khau-nay).' : (d.error || 'Không đọc được dữ liệu.')); return; }
+    load(d.rows, false);
+    const real = d.rows.filter(r => r && r[1] && !/^test-/.test(String(r[11] || ''))).length;
+    if (!d.rows.length) msg('Kết nối thành công nhưng Google Sheet chưa có bài nộp nào. Học sinh cần làm bài trên trang mới (đã gắn link Web App) rồi bấm Nộp bài. Có thể bấm “Kiểm tra kết nối” để gửi 1 bài thử.', true);
+    else msg(`Đã đồng bộ ${real} lượt làm bài của học sinh` + (d.rows.length > real ? ` (và ${d.rows.length - real} bài thử của giáo viên)` : '') + '.', true);
+    $('#last').textContent = 'Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN');
+  }catch(e){ msg('Không kết nối được Web App. Thường do: (1) khi Triển khai chưa chọn “Người có quyền truy cập: Bất kỳ ai”; (2) dán sai địa chỉ (phải kết thúc bằng /exec); (3) đang đăng nhập nhiều tài khoản Google cùng lúc trên trình duyệt này, hãy thử mở trang bằng cửa sổ ẩn danh.'); }
+  finally{ $('#sync').disabled = false; $('#sync').textContent = '🔄 Đồng bộ'; }
+}
+function load(rows, demo){
+  DEMO = demo;
+  ROWS = rows.filter(r => r && r[1]).map(r => ({ t: parseT(r[0]), time: String(r[0]).replace(/^'/, ''), name: String(r[1]).trim(), cls: String(r[2]).trim().toUpperCase(),
+    ex: parseInt(String(r[3]).replace(/\D/g, '')) || 0, no: num(r[4]), score: num(r[5]), p1: num(r[6]), p2: num(r[7]), p3: num(r[8]), dur: String(r[9] || ''), wrong: String(r[10] || ''), id: String(r[11] || '') }));
+  $('#demotag').style.display = demo ? 'block' : 'none';
+  $('#dash').style.display = 'block';
+  const cl = [...new Set(ROWS.map(r => r.cls))].sort(), cur = $('#fc').value;
+  $('#fc').innerHTML = '<option value="">Tất cả lớp</option>' + cl.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  const ce = $('#fe').value;
+  $('#fe').innerHTML = '<option value="">Tất cả đề</option>' + Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${String(i + 1) === ce ? 'selected' : ''}>Đề ${i + 1}</option>`).join('');
+  render();
+}
+const filt = () => { const c = $('#fc').value, e = $('#fe').value, q = $('#fq').value.trim().toLowerCase();
+  return ROWS.filter(r => (!c || r.cls === c) && (!e || r.ex === +e) && (!q || r.name.toLowerCase().includes(q))); };
+const skey = r => r.name + '|' + r.cls;
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+
+function render(){
+  const R = filt(), studs = new Set(R.map(skey));
+  const sc_ = R.map(r => r.score).filter(x => x != null);
+  $('#stat').innerHTML = `<div><b>${R.length}</b><span>lượt làm bài</span></div><div><b>${studs.size}</b><span>học sinh</span></div>
+    <div><b>${f2(avg(sc_))}</b><span>điểm trung bình</span></div><div><b>${f2(sc_.length ? Math.max(...sc_) : null)}</b><span>điểm cao nhất</span></div>
+    <div><b>${sc_.filter(x => x >= 5).length}/${sc_.length}</b><span>lượt đạt từ 5 điểm</span></div>`;
+  const V = $('#view');
+  if (!R.length){ V.innerHTML = '<p>Chưa có lượt làm bài nào phù hợp bộ lọc.</p>'; $('#foot').textContent = ''; return; }
+  if (tab === 'grid'){
+    const m = {}; R.forEach(r => { const k = skey(r); (m[k] = m[k] || { name: r.name, cls: r.cls, e: {} }); (m[k].e[r.ex] = m[k].e[r.ex] || []).push(r); });
+    let list = Object.values(m).map(s => ({ ...s, best: Array.from({ length: 10 }, (_, i) => s.e[i + 1] ? Math.max(...s.e[i + 1].map(r => r.score ?? 0)) : null) }));
+    list.forEach(s => { const b = s.best.filter(x => x != null); s.avg = avg(b); s.done = b.length; });
+    sortList(list, { name: s => s.name.split(' ').pop() + ' ' + s.name, cls: s => s.cls, avg: s => s.avg ?? -1, done: s => s.done });
+    V.innerHTML = `<table><tr><th data-s="name">Họ tên</th><th data-s="cls">Lớp</th>${Array.from({ length: 10 }, (_, i) => `<th class="n">Đề ${i + 1}</th>`).join('')}<th class="n" data-s="done">Số đề</th><th class="n" data-s="avg">TB điểm cao nhất</th></tr>` +
+      list.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td>${s.best.map((b, i) => `<td class="c" title="${s.e[i + 1] ? s.e[i + 1].length + ' lần' : ''}">${sc(b)}${s.e[i + 1] && s.e[i + 1].length > 1 ? `<sup class="mini">×${s.e[i + 1].length}</sup>` : ''}</td>`).join('')}<td class="n">${s.done}/10</td><td class="n">${sc(s.avg)}</td></tr>`).join('') + '</table>';
+    $('#foot').textContent = 'Mỗi ô là điểm cao nhất của học sinh ở đề đó; ×n là số lần đã làm. Bấm tiêu đề cột để sắp xếp.';
+  }
+  if (tab === 'stu'){
+    const m = {}; R.forEach(r => (m[skey(r)] = m[skey(r)] || []).push(r));
+    let list = Object.values(m).map(a => { a.sort((x, y) => y.t - x.t); const s = a.map(r => r.score ?? 0);
+      return { name: a[0].name, cls: a[0].cls, n: a.length, avg: avg(s), max: Math.max(...s), last: a[0], first: a[a.length - 1], rows: a }; });
+    sortList(list, { name: s => s.name.split(' ').pop() + ' ' + s.name, cls: s => s.cls, n: s => s.n, avg: s => s.avg, max: s => s.max, last: s => s.last.t });
+    V.innerHTML = `<table><tr><th data-s="name">Họ tên</th><th data-s="cls">Lớp</th><th class="n" data-s="n">Số lượt</th><th class="n" data-s="avg">Điểm TB</th><th class="n" data-s="max">Cao nhất</th><th class="n" data-s="last">Lần gần nhất</th><th>Tiến bộ</th></tr>` +
+      list.map((s, i) => { const d = (s.last.score ?? 0) - (s.first.score ?? 0);
+        return `<tr class="click" data-i="${i}"><td>▸ ${esc(s.name)} <button class="del" data-dels="${i}" title="Xóa toàn bộ bài của học sinh này">🗑</button></td><td>${esc(s.cls)}</td><td class="n">${s.n}</td><td class="n">${sc(s.avg)}</td><td class="n">${sc(s.max)}</td><td class="n">${sc(s.last.score)} <span class="mini">${esc(s.last.time)}</span></td><td>${s.n > 1 ? (d >= 0 ? '<span style="color:var(--ok)">▲ +' : '<span style="color:var(--bad)">▼ ') + f2(d) + '</span>' : '<span class="mini">–</span>'}</td></tr><tr class="sub" data-sub="${i}" style="display:none"><td colspan="7">${attemptsTable(s.rows)}</td></tr>`; }).join('') + '</table>';
+    STU = list;
+    V.querySelectorAll('tr.click').forEach(tr => tr.onclick = ev => { if (ev.target.closest('.del')) return; const s = V.querySelector(`[data-sub="${tr.dataset.i}"]`); s.style.display = s.style.display === 'none' ? '' : 'none'; });
+    $('#foot').textContent = 'Bấm vào tên học sinh để xem từng lượt làm. Tiến bộ = điểm lần gần nhất so với lần đầu.';
+  }
+  if (tab === 'exam'){
+    V.innerHTML = '<table><tr><th>Đề</th><th class="n">Lượt làm</th><th class="n">Học sinh</th><th class="n">Điểm TB</th><th class="n">Cao nhất</th><th class="n">Thấp nhất</th><th>Câu sai nhiều nhất</th></tr>' +
+      Array.from({ length: 10 }, (_, i) => i + 1).map(e => { const a = R.filter(r => r.ex === e); if (!a.length) return `<tr><td>Đề ${e}</td><td class="n">0</td><td colspan="5" class="mini">Chưa có lượt làm</td></tr>`;
+        const s = a.map(r => r.score ?? 0), w = {};
+        a.forEach(r => r.wrong.split(';').map(x => x.trim()).filter(Boolean).forEach(x => w[x] = (w[x] || 0) + 1));
+        const top = Object.entries(w).sort((x, y) => y[1] - x[1]).slice(0, 5);
+        return `<tr><td><b>Đề ${e}</b></td><td class="n">${a.length}</td><td class="n">${new Set(a.map(skey)).size}</td><td class="n">${sc(avg(s))}</td><td class="n">${sc(Math.max(...s))}</td><td class="n">${sc(Math.min(...s))}</td><td class="wrapcell">${top.map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center"><span style="width:150px">${esc(k)}</span><span class="bar" style="flex:1"><i style="width:${Math.round(n / a.length * 100)}%"></i></span><span class="mini">${Math.round(n / a.length * 100)}%</span></div>`).join('') || '<span class="mini">Không có</span>'}</td></tr>`; }).join('') + '</table>';
+    $('#foot').textContent = 'Tỉ lệ % = số lượt làm sai câu đó / tổng lượt làm đề. Phần II tính là sai nếu chưa đúng cả 4 ý.';
+  }
+  if (tab === 'all'){
+    const a = [...R].sort((x, y) => y.t - x.t);
+    V.innerHTML = attemptsTable(a, true);
+    $('#foot').textContent = `${a.length} lượt làm, mới nhất ở trên.`;
+  }
+  V.querySelectorAll('th[data-s]').forEach(th => th.onclick = () => { if (sortK === th.dataset.s) sortD = -sortD; else { sortK = th.dataset.s; sortD = th.dataset.s === 'name' || th.dataset.s === 'cls' ? 1 : -1; } render(); });
+}
+function sortList(list, keys){
+  if (!sortK || !keys[sortK]){ list.sort((a, b) => a.cls.localeCompare(b.cls, 'vi') || (a.name.split(' ').pop() + a.name).localeCompare(b.name.split(' ').pop() + b.name, 'vi')); return; }
+  const f = keys[sortK]; list.sort((a, b) => { const x = f(a), y = f(b); return (typeof x === 'string' ? x.localeCompare(y, 'vi') : x - y) * sortD; });
+}
+function attemptsTable(a, who){
+  return `<table><tr><th>Nộp lúc</th>${who ? '<th>Họ tên</th><th>Lớp</th>' : ''}<th>Đề</th><th class="n">Lần</th><th class="n">Điểm</th><th class="n">P.I</th><th class="n">P.II</th><th class="n">P.III</th><th>Thời gian làm</th><th>Câu sai (học sinh phải chép lại, sửa)</th><th></th></tr>` +
+    a.map(r => `<tr><td>${esc(r.time)}</td>${who ? `<td>${esc(r.name)}</td><td>${esc(r.cls)}</td>` : ''}<td>Đề ${r.ex}</td><td class="n">${r.no ?? ''}</td><td class="n">${sc(r.score)}</td><td class="n">${f2(r.p1)}</td><td class="n">${f2(r.p2)}</td><td class="n">${f2(r.p3)}</td><td>${esc(r.dur)}</td><td class="wrapcell">${esc(r.wrong) || '<span class="mini">Không có</span>'}</td><td>${r.id ? `<button class="del" data-del="${esc(r.id)}" title="Xóa lượt làm này">🗑</button>` : ''}</td></tr>`).join('') + '</table>';
+}
+async function delRows(list, what){
+  list = list.filter(r => r.id);
+  if (!list.length){ msg('Không có lượt làm nào để xóa.'); return; }
+  if (!confirm(`Xóa ${what} (${list.length} lượt làm) khỏi Google Sheet?\nKhông khôi phục lại được.`)) return;
+  if (DEMO){ const k = new Set(list.map(r => r.id)); ROWS = ROWS.filter(r => !k.has(r.id)); render(); msg(`Đã xóa ${list.length} lượt làm (dữ liệu mẫu).`, true); return; }
+  const url = $('#url').value.trim(), key = $('#key').value, all = list.length === ROWS.length && list.length > 50;
+  let n = 0;
+  try{
+    const ids = list.map(r => r.id), parts = all ? [[]] : [];
+    if (!all) for (let i = 0; i < ids.length; i += 60) parts.push(ids.slice(i, i + 60));
+    for (const p of parts){
+      const d = await jsonp(url + '?action=xoa&key=' + encodeURIComponent(key) + (all ? '&all=1' : '&ids=' + encodeURIComponent(p.join(','))));
+      if (!d.ok){ msg(/mật khẩu/i.test(d.error || '') ? 'Sai mật khẩu giáo viên, chưa xóa được.' : 'Lỗi khi xóa: ' + (d.error || 'không rõ')); return; }
+      if (d.deleted === undefined){ msg('Web App đang chạy mã cũ nên chưa xóa được. Hãy dán lại mã Code.gs mới (nút “Sao chép mã” bên dưới) vào Apps Script, rồi Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai.'); return; }
+      n += d.deleted;
+    }
+    await sync(); msg(`Đã xóa ${n} lượt làm khỏi Google Sheet.`, true);
+  }catch(e){ msg('Không kết nối được Web App nên chưa xóa được. Thử lại sau.'); }
+}
+$('#view').addEventListener('click', ev => {
+  const b = ev.target.closest('.del'); if (!b) return; ev.stopPropagation();
+  if (b.dataset.del){ const r = ROWS.find(x => x.id === b.dataset.del); if (r) delRows([r], `lượt làm Đề ${r.ex} lần ${r.no ?? ''} của ${r.name} (${r.cls})`); }
+  if (b.dataset.dels){ const s = STU[+b.dataset.dels]; if (s) delRows(s.rows, `toàn bộ bài của ${s.name} (${s.cls})`); }
+});
+$('#delf').onclick = () => { const f = filt(), c = $('#fc').value, e = $('#fe').value, q = $('#fq').value.trim();
+  delRows(f, !c && !e && !q ? 'TẤT CẢ kết quả' : 'các lượt đang hiển thị' + (c ? ' của lớp ' + c : '') + (e ? ', Đề ' + e : '') + (q ? ', tên có “' + q + '”' : '')); };
+$('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; sortK = null; $('#tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+['#fc', '#fe'].forEach(s => $(s).onchange = render); $('#fq').oninput = render;
+$('#sync').onclick = sync;
+$('#auto').onchange = e => { clearInterval(timer); if (e.target.checked) timer = setInterval(sync, 60000); };
+$('#csv').onclick = () => {
+  const head = ['Thời gian nộp', 'Họ tên', 'Lớp', 'Đề', 'Lần', 'Điểm', 'Phần I', 'Phần II', 'Phần III', 'Thời gian làm', 'Câu sai'];
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = '﻿' + [head.map(q).join(','), ...filt().map(r => [r.time, r.name, r.cls, 'Đề ' + r.ex, r.no, f2(r.score), f2(r.p1), f2(r.p2), f2(r.p3), r.dur, r.wrong].map(q).join(','))].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'ket-qua-on-thi-toan12.csv'; a.click();
+};
+$('#cpcode').onclick = () => { const t = $('#code').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('#cpcode').textContent = '✔ Đã sao chép'; }, () => { const r = document.createRange(); r.selectNodeContents($('#code')); getSelection().removeAllRanges(); getSelection().addRange(r); }); };
+$('#test').onclick = async () => {
+  const url = $('#url').value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){ msg('Địa chỉ Web App chưa đúng. Địa chỉ phải bắt đầu bằng https://script.google.com/…'); return; }
+  const d0 = new Date(), p = n => String(n).padStart(2, '0');
+  const row = { thoiGian: `${p(d0.getHours())}:${p(d0.getMinutes())} ${p(d0.getDate())}/${p(d0.getMonth() + 1)}/${d0.getFullYear()}`, hoTen: 'Bài thử giáo viên', lop: 'THU', de: 'Đề 1', lanThu: 1,
+    diem: 0, phan1: 0, phan2: 0, phan3: 0, thoiGianLam: '0 phút 00 giây', cauSai: '', ma: 'test-' + Date.now().toString(36) };
+  $('#test').disabled = true;
+  try{
+    const d = await jsonp(url + '?action=nop&data=' + encodeURIComponent(JSON.stringify(row)));
+    if (d.ok){ await sync(); msg('✔ Kết nối tốt: đã ghi 1 dòng “Bài thử giáo viên” (lớp THU) vào Google Sheet, có thể xóa dòng đó sau. ' + $('#msg').textContent, true); }
+    else if (/mật khẩu/i.test(d.error || '')) msg('Web App đang chạy mã cũ. Hãy dán lại mã Code.gs mới (nút “Sao chép mã” bên dưới), rồi Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai.');
+    else msg('Web App trả lỗi: ' + (d.error || 'không rõ'));
+  }catch(e){ msg('Không kết nối được Web App. Kiểm tra quyền truy cập “Bất kỳ ai” khi Triển khai và địa chỉ phải kết thúc bằng /exec.'); }
+  finally{ $('#test').disabled = false; }
+};
+$('#demo').onclick = () => {
+  const names = ['Nguyễn Minh Anh', 'Trần Gia Bảo', 'Lê Thảo Chi', 'Phạm Đức Duy', 'Võ Ngọc Hân', 'Đặng Quốc Huy'], rows = []; let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  names.forEach((n, i) => { const c = i < 3 ? '12A1' : '12A2'; let no = {};
+    for (let k = 0; k < 4 + Math.floor(rnd() * 5); k++){ const e = 1 + Math.floor(rnd() * 4); no[e] = (no[e] || 0) + 1;
+      const p1 = Math.round(rnd() * 12) * .25, p2 = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4][Math.floor(rnd() * 8)], p3 = Math.round(rnd() * 6) * .5, d = new Date(2026, 11, 8 + Math.floor(k / 2), 19 + k % 3, Math.floor(rnd() * 59));
+      const w = ['Phần I – Câu ' + (1 + Math.floor(rnd() * 12)), 'Phần II – Câu ' + (1 + Math.floor(rnd() * 4)), 'Phần III – Câu ' + (1 + Math.floor(rnd() * 6))];
+      rows.push([`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${d.getDate()}/12/2026`, n, c, 'Đề ' + e, no[e], p1 + p2 + p3, p1, p2, p3, (40 + Math.floor(rnd() * 50)) + ' phút 00 giây', w.join('; '), 'demo' + rows.length]); } });
+  load(rows, true); msg('Đang xem dữ liệu mẫu (không phải kết quả thật).', true);
+};
+if ($('#url').value && $('#key').value) sync(); else if (!$('#key').value) msg('Nhập mật khẩu giáo viên (dòng TEACHER_KEY trong Apps Script, mặc định: doi-mat-khau-nay) rồi bấm Đồng bộ.', true);
+}
+</script>
+</body>
+</html>
