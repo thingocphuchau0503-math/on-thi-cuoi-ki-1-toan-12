@@ -256,10 +256,13 @@ function doGet(e) {
 .qc .tbw{overflow-x:auto;margin:6px 0}.qc .tb{border-collapse:collapse;margin:0 auto;width:auto}
 .qc .tb td,.qc .tb th{border:1px solid #555;padding:4px 9px;text-align:center;white-space:nowrap;position:static;cursor:auto}
 .qc .tb th{background:#f1f4fa}
+
+.btway{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;background:#fafbfc}
+.btway h3{margin:0 0 4px;font-size:15px}
 </style>
 <div class="card" id="btvn">
   <h2>📌 Giao bài tập về nhà (BTVN) từ file PDF</h2>
-  <p class="mini" style="margin-top:-4px">Thầy chọn file PDF đề (và file đáp án nếu có). AI sẽ đọc đề, gõ lại thành chữ và công thức, cắt hình, rồi soạn gợi ý từ đáp án. Thầy soát lại, sửa nếu cần, rồi bấm <b>Giao bài</b>. Học sinh mở trang là thấy ngay, không cần up lại file lên GitHub.</p>
+  <p class="mini" style="margin-top:-4px">Thầy chọn file PDF đề (và file đáp án nếu có). Claude sẽ đọc đề, gõ lại thành chữ và công thức, rồi soạn gợi ý từ đáp án; hình được cắt từ file PDF. Thầy soát lại, sửa nếu cần, rồi bấm <b>Giao bài</b>. Học sinh mở trang là thấy ngay, không cần up lại file lên GitHub.</p>
   <div class="row">
     <label class="f" style="flex:2 1 260px">Tên bài tập<input id="bt-title" placeholder="Ví dụ: Bài tập về nhà – Đề số 02"></label>
     <label class="f" style="flex:3 1 360px">Dòng ghi chú cho học sinh<input id="bt-note" value="Đây là đề thầy giao về nhà làm trước, lên lớp thầy sẽ sửa bài."></label>
@@ -268,17 +271,31 @@ function doGet(e) {
     <label class="f">📄 File PDF đề (bắt buộc)<input type="file" id="bt-de" accept="application/pdf"></label>
     <label class="f">✅ File PDF đáp án / lời giải (nên có)<input type="file" id="bt-da" accept="application/pdf"></label>
   </div>
-  <details style="margin-top:10px" id="bt-akbox"><summary>🔑 Khóa AI (API key) – chỉ cần nhập 1 lần</summary>
+  <div class="btway">
+    <h3>Cách 1 · Miễn phí, dùng gói Claude Pro của thầy</h3>
+    <ol class="mini" style="margin:4px 0 8px 18px;padding:0">
+      <li>Chọn file PDF đề ở trên (để trang cắt hình).</li>
+      <li>Bấm <b>📋 Chép lệnh cho Claude</b>, mở <b>claude.ai</b> (cuộc trò chuyện mới), dán lệnh, đính kèm file PDF đề + đáp án, rồi gửi.</li>
+      <li>Claude trả về một khung chữ. Bấm nút <b>Copy</b> ở góc khung đó, dán vào ô dưới đây, bấm <b>Dùng kết quả này</b>.</li>
+    </ol>
+    <div class="row"><button class="btn pri" id="bt-cp">📋 Chép lệnh cho Claude</button><a class="btn sec" href="https://claude.ai/new" target="_blank" rel="noopener">↗ Mở claude.ai</a></div>
+    <textarea id="bt-paste" placeholder="Dán kết quả Claude trả về vào đây (bắt đầu bằng #TEN: ...)" style="width:100%;min-height:110px;margin-top:8px;font:13px/1.45 system-ui,sans-serif"></textarea>
+    <div class="row" style="margin-top:6px"><button class="btn pri" id="bt-import">✅ Dùng kết quả này</button></div>
+  </div>
+  <div class="btway">
+    <h3>Cách 2 · Tự động hoàn toàn bằng khóa AI (trả phí riêng)</h3>
+  <details style="margin-top:6px" id="bt-akbox"><summary>🔑 Khóa AI (API key) – chỉ cần nhập 1 lần</summary>
     <div class="row" style="margin-top:8px">
       <label class="f" style="flex:3 1 360px">Anthropic API key<input id="bt-ak" type="password" placeholder="sk-ant-..." autocomplete="off"></label>
       <button class="btn sec" id="bt-akdel">Xóa khóa khỏi máy này</button>
     </div>
     <p class="mini">Khóa chỉ được lưu trong trình duyệt trên máy này của thầy, không nằm trong trang web và học sinh không thấy được. Cách lấy khóa: vào <b>console.anthropic.com</b>, đăng ký, nạp tiền (tối thiểu 5 USD), vào <b>API Keys → Create Key</b> rồi dán vào đây. Mỗi đề 3–4 trang tốn khoảng <b>0,4–0,7 USD</b> (khoảng 10.000–18.000 đồng).</p>
   </details>
-  <div class="row" style="margin-top:12px">
+  <div class="row" style="margin-top:8px">
     <button class="btn pri" id="bt-go">🤖 Đọc đề bằng AI</button>
-    <button class="btn sec" id="bt-list">📋 Các BTVN đã giao</button>
   </div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" id="bt-list">📋 Các BTVN đã giao</button></div>
   <div class="msg" id="bt-msg"></div>
   <div id="bt-prog" class="mini" style="margin-top:6px"></div>
   <div id="bt-old" style="margin-top:10px"></div>
@@ -603,7 +620,6 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([Uint8Arra
 $('#bt-ak').value = LSg('gv_ak', '');
 $('#bt-ak').onchange = () => LSs('gv_ak', $('#bt-ak').value.trim());
 $('#bt-akdel').onclick = () => { localStorage.removeItem('gv_ak'); $('#bt-ak').value = ''; msg('Đã xóa khóa AI khỏi máy này.', true); };
-if (!LSg('gv_ak', '')) $('#bt-akbox').open = true;
 
 /* ---------- ảnh trang PDF (đúng kích thước AI xử lý, để tọa độ khớp) ---------- */
 function fitSize(w, h, maxEdge = 2576, maxTok = 4784){
@@ -857,6 +873,115 @@ $('#bt-cok').onclick = () => {
   $('#bt-crop').style.display = 'none'; render();
 };
 
+/* ---------- Cách miễn phí: dán kết quả từ claude.ai ---------- */
+const CHAT_PROMPT = `Mình là giáo viên Toán. File PDF đính kèm là một đề kiểm tra Toán (và có thể kèm file đáp án/lời giải). Hãy chuyển đề thành văn bản theo ĐÚNG MẪU bên dưới để mình dán vào trang web làm bài của học sinh.
+
+QUY TẮC
+1. Chép NGUYÊN VĂN đề, không thêm, bớt, sửa nội dung hay số liệu. Giữ đúng thứ tự câu.
+2. Mọi công thức, biến, số trong công thức viết LaTeX trong $...$ (không dùng $$). Dùng \\dfrac cho phân số, \\overrightarrow{AB} cho vectơ hai điểm, \\vec{u} cho vectơ một chữ, số thập phân viết 2{,}25, độ viết ^\\circ, tập số \\mathbb{R}.
+3. Bỏ phần đầu đề (Sở, trường, tên kì thi, họ tên, lớp), số trang, chữ "HẾT", các dòng hướng dẫn chung của từng phần. Bỏ chữ "Câu n." ở đầu đề.
+4. Bảng số liệu viết bằng HTML trên một dòng: <div class="tbw"><table class="tb"><tr><th>...</th><td>...</td></tr></table></div>
+5. Hình vẽ, đồ thị, bảng biến thiên, bảng xét dấu, hình không gian: KHÔNG vẽ lại. Trong đề, đặt một dòng riêng [[HINH:h1]] (h2, h3...) đúng chỗ có hình. Cuối bài liệt kê mỗi hình một dòng: HINH h1 | trang 1 | x0 y0 x1 y1  trong đó x0 y0 x1 y1 là vị trí khung bao hình tính theo PHẦN TRĂM chiều rộng/chiều cao trang (góc trên bên trái là 0 0), ước lượng hơi rộng một chút để không mất nhãn của hình. "trang" là số trang trong file PDF ĐỀ.
+6. Đáp án: lấy từ file đáp án nếu có; nếu không có thì tự giải thật cẩn thận và ghi dòng #DAP_AN_TU_GIAI ở đầu. Phần I ghi A/B/C/D. Phần II ghi 4 chữ Đ hoặc S theo thứ tự a b c d. Phần III chỉ ghi con số (dấu phẩy thập phân, không đơn vị, đúng cách làm tròn đề yêu cầu).
+7. GỢI Ý cho mỗi câu: 1–3 câu ngắn cho học sinh lớp 12 (hướng làm, công thức cần dùng), TUYỆT ĐỐI không nêu đáp án, không nói phương án hay ý nào đúng/sai, không ghi kết quả cuối. Phần II gợi ý theo từng ý, mỗi ý một dòng bắt đầu bằng a) b) c) d).
+8. Toàn bộ kết quả đặt trong MỘT khung code (\`\`\`text ... \`\`\`), không viết gì thêm ngoài khung.
+
+MẪU (giữ nguyên các nhãn #TEN, === I.1, ĐÁP ÁN:, GỢI Ý:, HINH)
+\`\`\`text
+#TEN: (tên đề)
+=== I.1
+(đề câu trắc nghiệm, có thể nhiều dòng)
+[[HINH:h1]]
+A. (phương án)
+B. (phương án)
+C. (phương án)
+D. (phương án)
+ĐÁP ÁN: C
+GỢI Ý: (gợi ý)
+=== II.1
+(đề câu đúng/sai)
+a) (ý a)
+b) (ý b)
+c) (ý c)
+d) (ý d)
+ĐÁP ÁN: Đ S S Đ
+GỢI Ý:
+a) (gợi ý ý a)
+b) (gợi ý ý b)
+c) (gợi ý ý c)
+d) (gợi ý ý d)
+=== III.1
+(đề câu trả lời ngắn)
+ĐÁP ÁN: 5,56
+GỢI Ý: (gợi ý)
+HINH h1 | trang 1 | 25 22 75 36
+\`\`\``;
+
+function parseChat(txt){
+  const L = String(txt || '').replace(/\r/g, '').split('\n').filter(l => !/^\s*```/.test(l));
+  const d = { title: '', answers_from_key: true, part1: [], part2: [], part3: [], figures: [] };
+  let cur = null, mode = 'stem';
+  const strip = s => s.replace(/^\s*\*\*|\*\*\s*$/g, '').trim();
+  const finish = () => { if (!cur) return;
+    cur.stem = cur.stem.join('\n').replace(/^\s*Câu\s*\d+\s*[.:]\s*/i, '').trim(); cur.hint = cur.hint.join('\n').trim();
+    (cur.p === 'I' ? d.part1 : cur.p === 'II' ? d.part2 : d.part3).push(cur); cur = null; };
+  for (let raw of L){
+    const l = strip(raw); let m;
+    if (/^#\s*DAP_AN_TU_GIAI/i.test(l)){ d.answers_from_key = false; continue; }
+    if ((m = l.match(/^#\s*TEN\s*:\s*(.*)$/i))){ d.title = m[1].trim(); continue; }
+    if ((m = l.match(/^={2,}\s*(III|II|I)\s*[.\-]\s*\d+/i))){ finish(); cur = { p: m[1].toUpperCase(), stem: [], options: [], hint: [], answer: '' }; mode = 'stem'; continue; }
+    if ((m = l.match(/^HINH\s+([\w-]+)\s*\|\s*trang\s*(\d+)\s*\|\s*([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)\s+([\d.,]+)/i))){
+      finish(); const n = v => parseFloat(v.replace(',', '.'));
+      d.figures.push({ id: m[1], page: +m[2], pct: [n(m[3]), n(m[4]), n(m[5]), n(m[6])] }); continue; }
+    if (!cur) continue;
+    if ((m = l.match(/^ĐÁP\s*ÁN\s*:?\s*(.*)$/i)) || (m = l.match(/^DAP\s*AN\s*:?\s*(.*)$/i))){ cur.answer = m[1].trim(); mode = 'done'; continue; }
+    if ((m = l.match(/^GỢI\s*Ý\s*:?\s*(.*)$/i)) || (m = l.match(/^GOI\s*Y\s*:?\s*(.*)$/i))){ mode = 'hint'; if (m[1].trim()) cur.hint.push(m[1].trim()); continue; }
+    if (mode === 'hint'){ if (l) cur.hint.push(l); continue; }
+    if (mode === 'done') continue;
+    const om = cur.p === 'I' ? l.match(/^([A-D])\s*[.)]\s*(.*)$/) : cur.p === 'II' ? l.match(/^([a-d])\s*\)\s*(.*)$/) : null;
+    if (om){ mode = 'opt'; cur.options.push(om[2].trim()); continue; }
+    if (mode === 'opt'){ if (l) cur.options[cur.options.length - 1] += ' ' + l; continue; }
+    cur.stem.push(raw.trim());
+  }
+  finish();
+  d.part1 = d.part1.map(q => ({ stem: q.stem, options: q.options, answer: (q.answer.match(/[A-D]/) || ['A'])[0], hint: q.hint }));
+  d.part2 = d.part2.map(q => ({ stem: q.stem, statements: q.options,
+    answers: (q.answer.toUpperCase().replace(/ĐÚNG/g, 'Đ').replace(/SAI/g, 'S').match(/[ĐDS]/g) || []).map(v => v === 'S' ? 'S' : 'Đ'), hint: q.hint }));
+  d.part3 = d.part3.map(q => ({ stem: q.stem, answer: q.answer.replace(/\s+/g, '').replace(/\.$/, ''), hint: q.hint }));
+  d.figures = d.figures.map(f => { const cv = PAGES[f.page - 1], W = cv ? cv.width : 0, H = cv ? cv.height : 0;
+    return { id: f.id, page: f.page, x0: f.pct[0] / 100 * W, y0: f.pct[1] / 100 * H, x1: f.pct[2] / 100 * W, y1: f.pct[3] / 100 * H }; });
+  // hình được nhắc trong đề mà chưa có dòng HINH
+  const all = [...d.part1, ...d.part2, ...d.part3].map(q => q.stem).join('\n');
+  [...all.matchAll(/\[\[HINH:([\w-]+)\]\]/g)].forEach(m => { if (!d.figures.find(f => f.id === m[1])) d.figures.push({ id: m[1], page: 1, x0: 0, y0: 0, x1: 0, y1: 0 }); });
+  return d;
+}
+$('#bt-cp').onclick = async () => {
+  let ok = false;
+  try{ await navigator.clipboard.writeText(CHAT_PROMPT); ok = true; }catch(e){}
+  if (!ok){ const t = document.createElement('textarea'); t.value = CHAT_PROMPT; document.body.appendChild(t); t.select(); try{ ok = document.execCommand('copy'); }catch(e){} t.remove(); }
+  msg(ok ? '✔ Đã chép lệnh. Thầy mở claude.ai, dán lệnh (Ctrl/⌘+V), đính kèm file PDF đề và đáp án rồi gửi.' : 'Trình duyệt chặn chép tự động. Thầy chép lệnh trong ô dưới đây.', true);
+  if (!ok){ $('#bt-paste').value = CHAT_PROMPT; $('#bt-paste').select(); }
+};
+$('#bt-import').onclick = async () => {
+  const txt = $('#bt-paste').value;
+  if (!/===\s*(I|II|III)\s*\./i.test(txt)){ msg('Chưa thấy kết quả đúng mẫu. Thầy dán toàn bộ khung chữ Claude trả về (có các dòng "=== I.1", "ĐÁP ÁN:", ...).'); return; }
+  if (D && !confirm('Đang có một bản nháp chưa giao. Dùng kết quả mới sẽ thay bản nháp này. Tiếp tục?')) return;
+  const de = $('#bt-de').files[0];
+  try{
+    if (de && !PAGES.length){ prog('⏳ Đang đọc file PDF đề để cắt hình…'); PAGES = await pdfPages(de); }
+    const d = parseChat(txt); prog('');
+    const n = d.part1.length + d.part2.length + d.part3.length;
+    if (!n){ msg('Không đọc được câu nào. Thầy kiểm tra lại đoạn đã dán.'); return; }
+    D = fromAI(d); render();
+    const noFig = Object.values(D.figs).filter(f => !f.url).length;
+    msg(`Đã nhận ${d.part1.length} câu Phần I, ${d.part2.length} câu Phần II, ${d.part3.length} câu Phần III.` +
+      (Object.keys(D.figs).length ? ` Có ${Object.keys(D.figs).length} hình: vị trí hình do Claude ước lượng, thầy xem phần <b>Hình trong đề</b> ở cuối và bấm <b>✂️ Khoanh lại</b> nếu hình bị lệch.` : '') +
+      (noFig ? (de ? ` <b>${noFig} hình chưa có ảnh</b>, thầy bấm ✂️ Khoanh lại để chọn.` : ' <b>Thầy chưa chọn file PDF đề nên chưa cắt được hình</b>: chọn file PDF đề ở trên rồi bấm ✂️ Khoanh lại cho từng hình.') : '') +
+      ' Soát xong bấm <b>Giao bài cho học sinh</b>.', !noFig);
+    $('#bt-paste').value = ''; $('#bt-ed').scrollIntoView({ behavior: 'smooth' });
+  }catch(e){ prog(''); msg('Chưa đọc được kết quả: ' + esc(e.message || e)); }
+};
+
 /* ---------- chạy ---------- */
 $('#bt-go').onclick = async () => {
   const de = $('#bt-de').files[0], da = $('#bt-da').files[0];
@@ -973,7 +1098,7 @@ $('#bt-de').onchange = async () => { const f = $('#bt-de').files[0]; if (f && D)
 
 const dr = LSg('gv_btdraft', null);
 if (dr && dr.I){ D = dr; render(); msg('Đã mở lại bản nháp BTVN chưa giao lần trước.', true); }
-window.__BT = { get D(){ return D; }, set D(v){ D = v; }, toExam, fromAI, render, setPages(p){ PAGES = p; }, pdfPages };
+window.__BT = { parseChat, CHAT_PROMPT, get D(){ return D; }, set D(v){ D = v; }, toExam, fromAI, render, setPages(p){ PAGES = p; }, pdfPages };
 })();
 </script>
 </body>
