@@ -230,18 +230,20 @@ async function sync(){
 function load(rows, demo){
   DEMO = demo;
   ROWS = rows.filter(r => r && r[1]).map(r => ({ t: parseT(r[0]), time: String(r[0]).replace(/^'/, ''), name: String(r[1]).trim(), cls: String(r[2]).trim().toUpperCase(),
-    ex: parseInt(String(r[3]).replace(/\D/g, '')) || 0, no: num(r[4]), score: num(r[5]), p1: num(r[6]), p2: num(r[7]), p3: num(r[8]), dur: String(r[9] || ''), wrong: String(r[10] || ''), id: String(r[11] || '') }));
+    ex: (/BTVN/i.test(String(r[3])) ? 100 : 0) + (parseInt(String(r[3]).replace(/\D/g, '')) || 0), no: num(r[4]), score: num(r[5]), p1: num(r[6]), p2: num(r[7]), p3: num(r[8]), dur: String(r[9] || ''), wrong: String(r[10] || ''), id: String(r[11] || '') }));
   $('#demotag').style.display = demo ? 'block' : 'none';
   $('#dash').style.display = 'block';
   const cl = [...new Set(ROWS.map(r => r.cls))].sort(), cur = $('#fc').value;
   $('#fc').innerHTML = '<option value="">Tất cả lớp</option>' + cl.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
   const ce = $('#fe').value;
-  $('#fe').innerHTML = '<option value="">Tất cả đề</option>' + Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}" ${String(i + 1) === ce ? 'selected' : ''}>Đề ${i + 1}</option>`).join('');
+  $('#fe').innerHTML = '<option value="">Tất cả đề</option>' + EXS().map(e => `<option value="${e}" ${String(e) === ce ? 'selected' : ''}>${exN(e)}</option>`).join('');
   render();
 }
 const filt = () => { const c = $('#fc').value, e = $('#fe').value, q = $('#fq').value.trim().toLowerCase();
   return ROWS.filter(r => (!c || r.cls === c) && (!e || r.ex === +e) && (!q || r.name.toLowerCase().includes(q))); };
 const skey = r => r.name + '|' + r.cls;
+const exN = e => e > 100 ? 'BTVN ' + String(e - 100).padStart(2, '0') : 'Đề ' + e;
+const EXS = () => [...Array.from({ length: 10 }, (_, i) => i + 1), ...[...new Set(ROWS.map(r => r.ex).filter(e => e > 100))].sort((a, b) => a - b)];
 const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 
 function render(){
@@ -254,12 +256,12 @@ function render(){
   if (!R.length){ V.innerHTML = '<p>Chưa có lượt làm bài nào phù hợp bộ lọc.</p>'; $('#foot').textContent = ''; return; }
   if (tab === 'grid'){
     const m = {}; R.forEach(r => { const k = skey(r); (m[k] = m[k] || { name: r.name, cls: r.cls, e: {} }); (m[k].e[r.ex] = m[k].e[r.ex] || []).push(r); });
-    let list = Object.values(m).map(s => ({ ...s, best: Array.from({ length: 10 }, (_, i) => s.e[i + 1] ? Math.max(...s.e[i + 1].map(r => r.score ?? 0)) : null) }));
-    list.forEach(s => { const b = s.best.filter(x => x != null); s.avg = avg(b); s.done = b.length; });
+    let list = Object.values(m).map(s => ({ ...s, best: EXS().map(e => s.e[e] ? Math.max(...s.e[e].map(r => r.score ?? 0)) : null) }));
+    list.forEach(s => { const b = s.best.slice(0, 10).filter(x => x != null); s.avg = avg(b); s.done = b.length; });
     sortList(list, { name: s => s.name.split(' ').pop() + ' ' + s.name, cls: s => s.cls, avg: s => s.avg ?? -1, done: s => s.done });
-    V.innerHTML = `<table><tr><th data-s="name">Họ tên</th><th data-s="cls">Lớp</th>${Array.from({ length: 10 }, (_, i) => `<th class="n">Đề ${i + 1}</th>`).join('')}<th class="n" data-s="done">Số đề</th><th class="n" data-s="avg">TB điểm cao nhất</th></tr>` +
-      list.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td>${s.best.map((b, i) => `<td class="c" title="${s.e[i + 1] ? s.e[i + 1].length + ' lần' : ''}">${sc(b)}${s.e[i + 1] && s.e[i + 1].length > 1 ? `<sup class="mini">×${s.e[i + 1].length}</sup>` : ''}</td>`).join('')}<td class="n">${s.done}/10</td><td class="n">${sc(s.avg)}</td></tr>`).join('') + '</table>';
-    $('#foot').textContent = 'Mỗi ô là điểm cao nhất của học sinh ở đề đó; ×n là số lần đã làm. Bấm tiêu đề cột để sắp xếp.';
+    V.innerHTML = `<table><tr><th data-s="name">Họ tên</th><th data-s="cls">Lớp</th>${EXS().map(e => `<th class="n">${exN(e)}</th>`).join('')}<th class="n" data-s="done">Số đề</th><th class="n" data-s="avg">TB điểm cao nhất</th></tr>` +
+      list.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td>${s.best.map((b, i) => { const ee = s.e[EXS()[i]]; return `<td class="c" title="${ee ? ee.length + ' lần' : ''}">${sc(b)}${ee && ee.length > 1 ? `<sup class="mini">×${ee.length}</sup>` : ''}</td>`; }).join('')}<td class="n">${s.done}/10</td><td class="n">${sc(s.avg)}</td></tr>`).join('') + '</table>';
+    $('#foot').textContent = 'Mỗi ô là điểm cao nhất của học sinh ở đề đó; ×n là số lần đã làm. Cột Số đề và TB chỉ tính 10 đề ôn tập (không tính BTVN). Bấm tiêu đề cột để sắp xếp.';
   }
   if (tab === 'stu'){
     const m = {}; R.forEach(r => (m[skey(r)] = m[skey(r)] || []).push(r));
@@ -275,11 +277,11 @@ function render(){
   }
   if (tab === 'exam'){
     V.innerHTML = '<table><tr><th>Đề</th><th class="n">Lượt làm</th><th class="n">Học sinh</th><th class="n">Điểm TB</th><th class="n">Cao nhất</th><th class="n">Thấp nhất</th><th>Câu sai nhiều nhất</th></tr>' +
-      Array.from({ length: 10 }, (_, i) => i + 1).map(e => { const a = R.filter(r => r.ex === e); if (!a.length) return `<tr><td>Đề ${e}</td><td class="n">0</td><td colspan="5" class="mini">Chưa có lượt làm</td></tr>`;
+      EXS().map(e => { const a = R.filter(r => r.ex === e); if (!a.length) return `<tr><td>${exN(e)}</td><td class="n">0</td><td colspan="5" class="mini">Chưa có lượt làm</td></tr>`;
         const s = a.map(r => r.score ?? 0), w = {};
         a.forEach(r => r.wrong.split(';').map(x => x.trim()).filter(Boolean).forEach(x => w[x] = (w[x] || 0) + 1));
         const top = Object.entries(w).sort((x, y) => y[1] - x[1]).slice(0, 5);
-        return `<tr><td><b>Đề ${e}</b></td><td class="n">${a.length}</td><td class="n">${new Set(a.map(skey)).size}</td><td class="n">${sc(avg(s))}</td><td class="n">${sc(Math.max(...s))}</td><td class="n">${sc(Math.min(...s))}</td><td class="wrapcell">${top.map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center"><span style="width:150px">${esc(k)}</span><span class="bar" style="flex:1"><i style="width:${Math.round(n / a.length * 100)}%"></i></span><span class="mini">${Math.round(n / a.length * 100)}%</span></div>`).join('') || '<span class="mini">Không có</span>'}</td></tr>`; }).join('') + '</table>';
+        return `<tr><td><b>${exN(e)}</b></td><td class="n">${a.length}</td><td class="n">${new Set(a.map(skey)).size}</td><td class="n">${sc(avg(s))}</td><td class="n">${sc(Math.max(...s))}</td><td class="n">${sc(Math.min(...s))}</td><td class="wrapcell">${top.map(([k, n]) => `<div style="display:flex;gap:8px;align-items:center"><span style="width:150px">${esc(k)}</span><span class="bar" style="flex:1"><i style="width:${Math.round(n / a.length * 100)}%"></i></span><span class="mini">${Math.round(n / a.length * 100)}%</span></div>`).join('') || '<span class="mini">Không có</span>'}</td></tr>`; }).join('') + '</table>';
     $('#foot').textContent = 'Tỉ lệ % = số lượt làm sai câu đó / tổng lượt làm đề. Phần II tính là sai nếu chưa đúng cả 4 ý.';
   }
   if (tab === 'all'){
@@ -295,7 +297,7 @@ function sortList(list, keys){
 }
 function attemptsTable(a, who){
   return `<table><tr><th>Nộp lúc</th>${who ? '<th>Họ tên</th><th>Lớp</th>' : ''}<th>Đề</th><th class="n">Lần</th><th class="n">Điểm</th><th class="n">P.I</th><th class="n">P.II</th><th class="n">P.III</th><th>Thời gian làm</th><th>Câu sai (học sinh phải chép lại, sửa)</th><th></th></tr>` +
-    a.map(r => `<tr><td>${esc(r.time)}</td>${who ? `<td>${esc(r.name)}</td><td>${esc(r.cls)}</td>` : ''}<td>Đề ${r.ex}</td><td class="n">${r.no ?? ''}</td><td class="n">${sc(r.score)}</td><td class="n">${f2(r.p1)}</td><td class="n">${f2(r.p2)}</td><td class="n">${f2(r.p3)}</td><td>${esc(r.dur)}</td><td class="wrapcell">${esc(r.wrong) || '<span class="mini">Không có</span>'}</td><td>${r.id ? `<button class="del" data-del="${esc(r.id)}" title="Xóa lượt làm này">🗑</button>` : ''}</td></tr>`).join('') + '</table>';
+    a.map(r => `<tr><td>${esc(r.time)}</td>${who ? `<td>${esc(r.name)}</td><td>${esc(r.cls)}</td>` : ''}<td>${exN(r.ex)}</td><td class="n">${r.no ?? ''}</td><td class="n">${sc(r.score)}</td><td class="n">${f2(r.p1)}</td><td class="n">${f2(r.p2)}</td><td class="n">${f2(r.p3)}</td><td>${esc(r.dur)}</td><td class="wrapcell">${esc(r.wrong) || '<span class="mini">Không có</span>'}</td><td>${r.id ? `<button class="del" data-del="${esc(r.id)}" title="Xóa lượt làm này">🗑</button>` : ''}</td></tr>`).join('') + '</table>';
 }
 async function delRows(list, what){
   list = list.filter(r => r.id);
@@ -318,11 +320,11 @@ async function delRows(list, what){
 }
 $('#view').addEventListener('click', ev => {
   const b = ev.target.closest('.del'); if (!b) return; ev.stopPropagation();
-  if (b.dataset.del){ const r = ROWS.find(x => x.id === b.dataset.del); if (r) delRows([r], `lượt làm Đề ${r.ex} lần ${r.no ?? ''} của ${r.name} (${r.cls})`); }
+  if (b.dataset.del){ const r = ROWS.find(x => x.id === b.dataset.del); if (r) delRows([r], `lượt làm ${exN(r.ex)} lần ${r.no ?? ''} của ${r.name} (${r.cls})`); }
   if (b.dataset.dels){ const s = STU[+b.dataset.dels]; if (s) delRows(s.rows, `toàn bộ bài của ${s.name} (${s.cls})`); }
 });
 $('#delf').onclick = () => { const f = filt(), c = $('#fc').value, e = $('#fe').value, q = $('#fq').value.trim();
-  delRows(f, !c && !e && !q ? 'TẤT CẢ kết quả' : 'các lượt đang hiển thị' + (c ? ' của lớp ' + c : '') + (e ? ', Đề ' + e : '') + (q ? ', tên có “' + q + '”' : '')); };
+  delRows(f, !c && !e && !q ? 'TẤT CẢ kết quả' : 'các lượt đang hiển thị' + (c ? ' của lớp ' + c : '') + (e ? ', ' + exN(+e) : '') + (q ? ', tên có “' + q + '”' : '')); };
 $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; sortK = null; $('#tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
 ['#fc', '#fe'].forEach(s => $(s).onchange = render); $('#fq').oninput = render;
 $('#sync').onclick = sync;
@@ -330,7 +332,7 @@ $('#auto').onchange = e => { clearInterval(timer); if (e.target.checked) timer =
 $('#csv').onclick = () => {
   const head = ['Thời gian nộp', 'Họ tên', 'Lớp', 'Đề', 'Lần', 'Điểm', 'Phần I', 'Phần II', 'Phần III', 'Thời gian làm', 'Câu sai'];
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const csv = '﻿' + [head.map(q).join(','), ...filt().map(r => [r.time, r.name, r.cls, 'Đề ' + r.ex, r.no, f2(r.score), f2(r.p1), f2(r.p2), f2(r.p3), r.dur, r.wrong].map(q).join(','))].join('\r\n');
+  const csv = '﻿' + [head.map(q).join(','), ...filt().map(r => [r.time, r.name, r.cls, exN(r.ex), r.no, f2(r.score), f2(r.p1), f2(r.p2), f2(r.p3), r.dur, r.wrong].map(q).join(','))].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'ket-qua-on-thi-toan12.csv'; a.click();
 };
 $('#cpcode').onclick = () => { const t = $('#code').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('#cpcode').textContent = '✔ Đã sao chép'; }, () => { const r = document.createRange(); r.selectNodeContents($('#code')); getSelection().removeAllRanges(); getSelection().addRange(r); }); };
